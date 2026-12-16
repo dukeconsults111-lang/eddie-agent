@@ -1,0 +1,13 @@
+{
+  "name": "eddie-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Eddie - a personal AI agent with roles, memory, research, news and daily planning.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
