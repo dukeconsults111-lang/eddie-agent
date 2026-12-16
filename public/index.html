@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1017" />
+  <title>Eddie — your personal AI agent</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTH -->
+  <div id="authScreen" class="screen center hidden">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-dot"></span> Eddie</div>
+      <p class="muted">Your personal AI agent. One character, many roles.</p>
+      <div class="tabs">
+        <button id="tabLogin" class="tab on" type="button">Log in</button>
+        <button id="tabSignup" class="tab" type="button">Sign up</button>
+      </div>
+      <form id="authForm" class="stack">
+        <div id="nameField" class="hidden">
+          <label class="lbl" for="authName">Your name</label>
+          <input class="input" id="authName" name="name" autocomplete="name" placeholder="Ada" />
+        </div>
+        <label class="lbl" for="authEmail">Email</label>
+        <input class="input" id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <label class="lbl" for="authPassword">Password</label>
+        <input class="input" id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters" />
+        <p id="authError" class="error hidden"></p>
+        <button class="btn primary" type="submit" id="authSubmit">Log in</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div id="onboardScreen" class="screen center hidden">
+    <div class="onboard-card">
+      <div class="brand"><span class="brand-dot"></span> Eddie</div>
+      <h1>Let me get to know you</h1>
+      <p class="muted">This helps me pick your mode and the news you care about. You can change it later.</p>
+      <div class="section-label">Age group</div>
+      <div id="ageChoices" class="choice-row">
+        <button type="button" class="choice" data-age="teen"><strong>Teen</strong><span>13–17</span></button>
+        <button type="button" class="choice" data-age="young"><strong>Young</strong><span>18–24</span></button>
+        <button type="button" class="choice" data-age="adult"><strong>Adult</strong><span>25+</span></button>
+      </div>
+      <div class="section-label">What are you into?</div>
+      <div id="interestChoices" class="chips"></div>
+      <p id="onboardError" class="error hidden"></p>
+      <button id="onboardSave" class="btn primary block" type="button">Start chatting with Eddie</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appScreen" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span> Eddie</div>
+      <div class="top-right">
+        <span id="modeBadge" class="badge">Adults</span>
+        <button id="logoutBtn" class="icon-btn" type="button" title="Log out">⎋</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- CHAT -->
+      <section id="view-chat" class="view">
+        <div class="character-card">
+          <div class="character-wrap">
+            <svg id="eddieSvg" class="eddie" viewBox="0 0 220 220" role="img" aria-label="Eddie character">
+              <defs>
+                <radialGradient id="bodyGrad" cx="50%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#ffd27a"/>
+                  <stop offset="55%" stop-color="#ff9f43"/>
+                  <stop offset="100%" stop-color="#e06b2d"/>
+                </radialGradient>
+                <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1b2438"/>
+                  <stop offset="100%" stop-color="#0b101c"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="110" cy="198" rx="58" ry="10" fill="rgba(0,0,0,.35)"/>
+              <g class="eddie-float">
+                <path d="M110 26c-8 0-14 5-16 12" stroke="#ffd27a" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="92" cy="34" r="7" fill="#7ef0d0"/>
+                <rect x="42" y="38" width="136" height="132" rx="56" fill="url(#bodyGrad)"/>
+                <rect x="58" y="62" width="104" height="62" rx="28" fill="url(#visorGrad)" stroke="#2b3854" stroke-width="3"/>
+                <g class="eddie-eyes">
+                  <ellipse cx="88" cy="92" rx="10" ry="13" fill="#7ef0d0"/>
+                  <ellipse cx="132" cy="92" rx="10" ry="13" fill="#7ef0d0"/>
+                  <circle cx="91" cy="88" r="3.5" fill="#fff"/>
+                  <circle cx="135" cy="88" r="3.5" fill="#fff"/>
+                </g>
+                <g class="eddie-mouth">
+                  <rect x="94" y="112" width="32" height="6" rx="3" fill="#7ef0d0"/>
+                </g>
+                <circle cx="62" cy="142" r="8" fill="rgba(255,255,255,.22)"/>
+                <circle cx="158" cy="142" r="8" fill="rgba(255,255,255,.22)"/>
+                <rect x="82" y="168" width="56" height="18" rx="9" fill="#c9561f"/>
+              </g>
+            </svg>
+          </div>
+          <div class="character-info">
+            <div class="char-name">Eddie</div>
+            <div id="charStatus" class="char-status">Here with you</div>
+            <button id="rolePill" class="role-pill" type="button">🤝 Friend and companion ▾</button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages"></div>
+        <div id="suggestionWrap" class="suggestion hidden"></div>
+
+        <form id="chatForm" class="composer">
+          <div class="composer-row">
+            <input id="chatInput" class="input" placeholder="Message Eddie…" autocomplete="off" />
+            <button id="sendBtn" class="btn primary send" type="submit">Send</button>
+          </div>
+          <div class="composer-tools">
+            <label class="check"><input id="researchToggle" type="checkbox" /> Research the web</label>
+            <button id="newChatBtn" class="link-btn" type="button">New chat</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- PLAN -->
+      <section id="view-plan" class="view hidden">
+        <h2>Tasks and goals</h2>
+        <p class="muted">Eddie keeps these in mind and checks your progress in the daily report.</p>
+        <form id="taskForm" class="row-form">
+          <select id="taskKind" class="input small">
+            <option value="task">Task</option>
+            <option value="goal">Goal</option>
+          </select>
+          <input id="taskTitle" class="input" placeholder="Add a task or goal…" />
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <div id="taskList" class="list"></div>
+      </section>
+
+      <!-- NEWS -->
+      <section id="view-news" class="view hidden">
+        <div class="view-head">
+          <div><h2>News for you</h2><p class="muted">Matched to your interests and mode.</p></div>
+          <button id="enablePush" class="btn ghost small-btn" type="button">Enable pop-ups</button>
+        </div>
+        <div id="newsList" class="list"></div>
+      </section>
+
+      <!-- REPORT -->
+      <section id="view-report" class="view hidden">
+        <div class="view-head">
+          <div><h2>Daily report</h2><p class="muted">A short evening summary of your day.</p></div>
+          <button id="genReport" class="btn ghost small-btn" type="button">Generate now</button>
+        </div>
+        <div id="reportBox"></div>
+      </section>
+
+      <!-- ROLES -->
+      <section id="view-roles" class="view hidden">
+        <h2>Pick a role</h2>
+        <p class="muted">One Eddie, many focused roles. You can switch any time.</p>
+        <div id="roleGrid" class="role-grid"></div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="view-admin" class="view hidden">
+        <h2>Developer box</h2>
+        <p class="muted">Paste a topic or information. Eddie researches it and stores it for all users.</p>
+        <form id="knowledgeForm" class="stack card">
+          <label class="lbl" for="kTopic">Topic</label>
+          <input id="kTopic" class="input" placeholder="e.g. How to start freelancing in Nigeria" />
+          <label class="lbl" for="kInfo">Paste information (optional)</label>
+          <textarea id="kInfo" class="input" rows="4" placeholder="Leave empty and Eddie will research the topic on the web."></textarea>
+          <label class="lbl" for="kUrl">Link (optional)</label>
+          <input id="kUrl" class="input" placeholder="https://…" />
+          <button class="btn primary" type="submit">Add to knowledge store</button>
+        </form>
+        <div id="knowledgeList" class="list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn on" data-view="chat" type="button"><span>💬</span>Chat</button>
+      <button class="nav-btn" data-view="plan" type="button"><span>✅</span>Plan</button>
+      <button class="nav-btn" data-view="news" type="button"><span>📰</span>News<span id="newsDot" class="dot hidden"></span></button>
+      <button class="nav-btn" data-view="report" type="button"><span>📊</span>Report</button>
+      <button class="nav-btn" data-view="roles" type="button"><span>🎭</span>Roles</button>
+      <button id="adminNav" class="nav-btn hidden" data-view="admin" type="button"><span>🛠️</span>Dev</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
